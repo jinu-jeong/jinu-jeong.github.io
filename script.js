@@ -1,54 +1,78 @@
-// Smooth scroll for navigation links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            const offsetTop = target.offsetTop - 80; // Account for fixed navbar
-            window.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
+// Research list. Add a new entry anywhere; the page sorts by date, newest first.
+// date: YYYYMMDD. image: optional thumbnail path. links: label -> URL.
+const RESEARCH = [
+    {
+        date: 20261007,
+        title: 'Cameras Are All You Need for Visual Force Sensing',
+        authors: 'Jinu Jeong',
+        venue: 'Manuscript in preparation, 2026',
+        links: {
+            Webpage: 'compliant-finger/index.html',
+            Code: 'https://github.com/jinu-jeong/Robotics_simulator',
+        },
+    },
+    {
+        date: 20260930,
+        title: 'DiffGLE: Differentiable Coarse-Grained Dynamics using Generalized Langevin Equation',
+        authors: 'Jinu Jeong, Ishan Nadkarni',
+        venue: 'Europhysics Letters 156, 47001 (2026)',
+        links: {
+            Webpage: 'diffgle/index.html',
+            Paper: 'https://doi.org/10.1209/0295-5075/ae9c6e',
+            Code: 'https://github.com/jinu-jeong/Differentiable_GLE/tree/v2',
+        },
+    },
+    {
+        date: 20220101,
+        title: 'Extended DeepILST for Various Thermodynamic States and Applications in Coarse-Graining',
+        authors: 'J. Jeong, et al.',
+        venue: 'Journal of Physical Chemistry A, 2022',
+        links: { Paper: 'https://doi.org/10.1021/acs.jpca.1c10865' },
+    },
+    {
+        date: 20180101,
+        title: 'A rapid framework of finite element procedures for the Brownian dynamics of proteins',
+        authors: 'J. Jeong',
+        venue: 'M.S. Thesis, Seoul National University, 2018',
+        links: { Paper: 'https://s-space.snu.ac.kr/handle/10371/160999' },
+    },
+];
 
-// Navbar background on scroll
-let lastScroll = 0;
-const navbar = document.querySelector('.navbar');
-
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll > 50) {
-        navbar.style.backgroundColor = 'rgba(10, 10, 10, 0.95)';
-    } else {
-        navbar.style.backgroundColor = 'rgba(10, 10, 10, 0.9)';
-    }
-    
-    lastScroll = currentScroll;
-});
-
-// Fade in animation on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
+// Font Awesome icon per link label (anything else gets a plain link icon)
+const LINK_ICONS = {
+    Webpage: 'fas fa-globe',
+    Paper: 'fas fa-file-pdf',
+    arXiv: 'fas fa-file-lines',
+    Code: 'fab fa-github',
 };
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
+function renderResearch() {
+    const html = [...RESEARCH]
+        .sort((a, b) => b.date - a.date)
+        .map(r => `
+            <article class="paper">
+                ${r.image ? `<img src="${r.image}" alt="" class="thumb">` : ''}
+                <h3>${r.title}</h3>
+                <p class="meta">${r.authors}</p>
+                <p class="meta">${r.venue}</p>
+                <p class="meta">${Object.entries(r.links)
+                    .map(([label, url]) => `<a href="${url}" target="_blank"><i class="${LINK_ICONS[label] || 'fas fa-link'}"></i> ${label}</a>`)
+                    .join('&ensp;')}</p>
+            </article>`)
+        .join('');
+    document.getElementById('tab-research').innerHTML = html;
+}
+
+// Tabs follow the URL hash, so #research can be linked directly
+function showTab() {
+    const name = location.hash === '#research' ? 'research' : 'about';
+    document.querySelectorAll('.tab').forEach(t => { t.hidden = t.id !== `tab-${name}`; });
+    document.querySelectorAll('.menu-item').forEach(a => {
+        a.classList.toggle('active', a.dataset.tab === name);
     });
-}, observerOptions);
+    window.scrollTo(0, 0);
+}
 
-// Observe sections for fade-in effect
-document.querySelectorAll('.section').forEach(section => {
-    section.style.opacity = '0';
-    section.style.transform = 'translateY(20px)';
-    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(section);
-});
-
+renderResearch();
+window.addEventListener('hashchange', showTab);
+showTab();

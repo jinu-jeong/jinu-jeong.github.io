@@ -1,364 +1,127 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jinu - Personal Homepage</title>
+    <meta name="description" content="Jinu Jeong's personal homepage">
+    <title>Jinu Jeong</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">Jinu</div>
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#projects">Academic Projects</a></li>
-                <li><a href="#publications">Publications</a></li>
-                <li><a href="#hobby">Hobbies</a></li>
-                <li><a href="#personal-reference">Reference</a></li>
-                <li><a href="#contact">Contact</a></li>
+    <header>
+        <h1>Jinu Jeong</h1>
+        <nav>
+            <ul class="nav-menu">
+                <li><a href="#about" class="menu-item" data-tab="about">About</a></li>
+                <li><a href="#research" class="menu-item" data-tab="research">Research</a></li>
             </ul>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <section id="hero" class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    Hello, World!
-                </h1>
-                <p class="hero-subtitle">
-                    Researcher & Developer
+    <main>
+        <!-- About tab -->
+        <section id="tab-about" class="tab">
+            <article>
+                <!-- Put a photo at images/profile.jpg and it shows up here -->
+                <img src="images/profile.jpg" alt="Jinu Jeong" class="profile" onerror="this.remove()">
+                <p>
+                    I am a Senior Engineer at <b>Rivian Automotive</b>, working on computational geometry,
+                    and an independent researcher. I received my Ph.D. in Mechanical Engineering from the
+                    <b>University of Illinois at Urbana–Champaign</b>.
                 </p>
-                <p class="hero-description">
-                    Welcome to Jinu Jeong's homepage!
+                <p>
+                    I have devoted my work to building end-to-end, data-driven physics simulation frameworks—systems
+                    that integrate multiscale physics, simulation acceleration techniques, and the parameterization of
+                    stochastic differential equations.
+                    For more, see my <a href="#research">Research</a> and
+                    <a href="https://scholar.google.com/citations?user=Vz22ZngAAAAJ&hl=en" target="_blank"><i class="fas fa-graduation-cap"></i> Google Scholar</a>.
                 </p>
-                <div class="hero-cta">
-                </div>
-            </div>
-        </div>
-    </section>
+            </article>
 
-    <!-- About Section -->
-    <section id="about" class="section">
-        <div class="container">
-            <div class="section-header">
-                <h2>About</h2>
-            </div>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>
-                        I have devoted my work to building end-to-end, data-driven physics simulation frameworks—systems that integrate multiscale physics, simulation acceleration techniques, and the parameterization of stochastic differential equations.
-                    </p>
-                </div>
-                <div class="education-section">
-                    <h3>Education</h3>
-                    <div class="education-list">
-                        <div class="education-item">
-                            <div class="education-degree">PhD, Mechanical Engineering</div>
-                            <div class="education-school">University of Illinois at Urbana–Champaign</div>
-                            <div class="education-location">Champaign, IL</div>
-                            <div class="education-year">2019 – 2025</div>
-                        </div>
-                        <div class="education-item">
-                            <div class="education-degree">MS, Mechanical Engineering</div>
-                            <div class="education-school">Seoul National University</div>
-                            <div class="education-location">Seoul, South Korea</div>
-                            <div class="education-year">2017 – 2019</div>
-                        </div>
-                        <div class="education-item">
-                            <div class="education-degree">BS, Mechanical Engineering</div>
-                            <div class="education-school">University of Ulsan</div>
-                            <div class="education-location">Ulsan, South Korea</div>
-                            <div class="education-year">2011 – 2017</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+            <article>
+                <h2>Education</h2>
+                <ul class="cv-list">
+                    <li>
+                        <b>University of Illinois at Urbana–Champaign</b><br>
+                        Ph.D. in Mechanical Engineering <span class="date">2019 – 2025</span>
+                    </li>
+                    <li>
+                        <b>Seoul National University</b><br>
+                        M.S. in Mechanical Engineering <span class="date">2017 – 2019</span>
+                    </li>
+                    <li>
+                        <b>University of Ulsan</b><br>
+                        B.S. in Mechanical Engineering <span class="date">2011 – 2017</span>
+                    </li>
+                </ul>
 
-    <!-- Experience Section -->
-    <section id="experience" class="section section-alt">
-        <div class="container">
-            <div class="section-header">
                 <h2>Experience</h2>
-            </div>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-year">2025 – Present</div>
-                    <div class="timeline-content">
-                        <h3>Senior Engineer</h3>
-                        <p class="timeline-company">Rivian Automotive Inc.</p>
-                        <p class="timeline-location">Plymouth, MI</p>
-                        <ul class="timeline-description">
-                            <li>Computational geometry</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">C++</span>
-                            <span class="tag">Python</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2024 – Present</div>
-                    <div class="timeline-content">
-                        <h3>Independent Researcher</h3>
-                        <ul class="timeline-description">
-                            <li>Independent research activities</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2024 – 2025</div>
-                    <div class="timeline-content">
-                        <h3>Intern</h3>
-                        <p class="timeline-company">Rivian Automotive Inc.</p>
-                        <p class="timeline-location">Champaign, IL</p>
-                        <ul class="timeline-description">
-                            <li>Reduced order modeling & FEA solver</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">C++</span>
-                            <span class="tag">Python</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2022 – 2024</div>
-                    <div class="timeline-content">
-                        <h3>Visiting Scholar</h3>
-                        <p class="timeline-company">Oden Institute @ UT Austin</p>
-                        <p class="timeline-location">Austin, TX</p>
-                        <ul class="timeline-description">
-                            <li>Differentiable GLE for parameterizing colored noise from molecular system</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">SDE</span>
-                            <span class="tag">GLE</span>
-                            <span class="tag">Brownian motion</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2019 – 2024</div>
-                    <div class="timeline-content">
-                        <h3>Research Assistant</h3>
-                        <p class="timeline-company">Beckman Institute @ UIUC</p>
-                        <p class="timeline-location">Champaign, IL</p>
-                        <ul class="timeline-description">
-                            <li>Developed a data-driven coarse-grained modeling neural network for accelerated molecular dynamics simulation</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">Molecular simulation</span>
-                            <span class="tag">Simulation acceleration</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2017 – 2019</div>
-                    <div class="timeline-content">
-                        <h3>Research Assistant</h3>
-                        <p class="timeline-company">Mechanical and Aerospace Engineering, Seoul National University</p>
-                        <p class="timeline-location">South Korea</p>
-                        <ul class="timeline-description">
-                            <li>FEM acceleration</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">Guyan method</span>
-                            <span class="tag">CMS</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-year">2014 – 2017</div>
-                    <div class="timeline-content">
-                        <h3>Intern</h3>
-                        <p class="timeline-company">Mechanical and Automotive Engineering, University of Ulsan</p>
-                        <p class="timeline-location">South Korea</p>
-                        <ul class="timeline-description">
-                            <li>Nanoscale mechanics simulation</li>
-                        </ul>
-                        <div class="timeline-tags">
-                            <span class="tag">LAMMPS</span>
-                            <span class="tag">Fortran</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+                <ul class="cv-list">
+                    <li>
+                        <b>Rivian Automotive Inc.</b><br>
+                        Senior Engineer, computational geometry <span class="date">2025 – Present</span>
+                    </li>
+                    <li>
+                        <b>Independent Researcher</b> <span class="date">2024 – Present</span>
+                    </li>
+                    <li>
+                        <b>Rivian Automotive Inc.</b><br>
+                        Intern, reduced-order modeling &amp; FEA solver <span class="date">2024 – 2025</span>
+                    </li>
+                    <li>
+                        <b>Oden Institute, UT Austin</b><br>
+                        Visiting Scholar, differentiable GLE for colored noise in molecular systems <span class="date">2022 – 2024</span>
+                    </li>
+                    <li>
+                        <b>Beckman Institute, UIUC</b><br>
+                        Research Assistant, data-driven coarse-grained models for accelerated MD <span class="date">2019 – 2024</span>
+                    </li>
+                    <li>
+                        <b>Seoul National University</b><br>
+                        Research Assistant, FEM acceleration <span class="date">2017 – 2019</span>
+                    </li>
+                    <li>
+                        <b>University of Ulsan</b><br>
+                        Intern, nanoscale mechanics simulation <span class="date">2014 – 2017</span>
+                    </li>
+                </ul>
+            </article>
 
-    <!-- Projects Section -->
-    <section id="projects" class="section">
-        <div class="container">
-            <div class="section-header">
-                <h2>Academic Projects</h2>
-            </div>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <h3>End-to-end data-driven SDE parameterization</h3>
-                    <div class="project-links">
-                        <a href="https://arxiv.org/abs/2410.08424" target="_blank" class="project-link">Paper</a>
-                    </div>
-                </div>
-                <div class="project-card">
-                    <h3>Data-driven CG parameterization for accelerating MD simulation</h3>
-                    <div class="project-links">
-                        <a href="https://doi.org/10.1021/acs.jpca.1c10865" target="_blank" class="project-link">Paper</a>
-                    </div>
-                </div>
-                <div class="project-card">
-                    <h3>FEM acceleration</h3>
-                    <div class="project-links">
-                        <a href="https://s-space.snu.ac.kr/handle/10371/160999" target="_blank" class="project-link">Paper</a>
-                    </div>
-                </div>
-                <div class="project-card">
-                    <h3>Financial market modeling</h3>
-                    <div class="project-links">
-                        <span class="project-link">To be updated</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Publications Section -->
-    <section id="publications" class="section section-alt">
-        <div class="container">
-            <div class="section-header">
-                <h2>Selected Works</h2>
-            </div>
-            <div class="publications-list">
-                <div class="pub-item">
-                    <div class="pub-year">2024</div>
-                    <div class="pub-content">
-                        <h3>DiffGLE: Differentiable Coarse-Grained Dynamics using Generalized Langevin Equation</h3>
-                        <p class="pub-authors">J. Jeong, et al.</p>
-                        <p class="pub-venue">arXiv, 2024</p>
-                    </div>
-                </div>
-                <div class="pub-item">
-                    <div class="pub-year">2022</div>
-                    <div class="pub-content">
-                        <h3>Extended DeepILST for Various Thermodynamic States and Applications in Coarse-Graining</h3>
-                        <p class="pub-authors">J. Jeong, et al.</p>
-                        <p class="pub-venue">Journal of Physical Chemistry A, 2022</p>
-                    </div>
-                </div>
-                <div class="pub-item">
-                    <div class="pub-year">2018</div>
-                    <div class="pub-content">
-                        <h3>A rapid framework of finite element procedures for the Brownian dynamics of proteins</h3>
-                        <p class="pub-authors">J. Jeong</p>
-                        <p class="pub-venue">Seoul National University, 2018</p>
-                    </div>
-                </div>
-            </div>
-            <div class="publications-footer">
-                <p>For more information, see <a href="https://scholar.google.com/citations?user=Vz22ZngAAAAJ&hl=en" target="_blank" class="scholar-link">Google Scholar</a>.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Hobby Section -->
-    <section id="hobby" class="section section-alt">
-        <div class="container">
-            <div class="section-header">
+            <article>
                 <h2>Hobbies</h2>
-            </div>
-            <div class="hobby-content">
-                <p class="hobby-intro">When I'm not working, I enjoy:</p>
-                <div class="hobby-list">
-                    <div class="hobby-item">🧗 Climbing</div>
-                    <div class="hobby-item">🧊 Freezing But Iced-coffee</div>
-                    <div class="hobby-item">💃 Line Dancing</div>
-                    <div class="hobby-item">🍷 Wine</div>
-                    <div class="hobby-item">🥊 Boxing & MMA</div>
-                    <div class="hobby-item">🚗 Road Trips</div>
-                    <div class="hobby-item">🔬 Research</div>
-                </div>
-            </div>
-        </div>
-    </section>
+                <p class="flat">
+                    🧗 Climbing &ensp; 🧊 Freezing But Iced-coffee &ensp; 💃 Line Dancing &ensp; 🍷 Wine &ensp;
+                    🥊 Boxing &amp; MMA &ensp; 🚗 Road Trips &ensp; 🔬 Research
+                </p>
 
-    <!-- Personal Reference Section -->
-    <section id="personal-reference" class="section">
-        <div class="container">
-            <div class="section-header">
                 <h2>Personal References</h2>
-            </div>
-            <div class="reference-content">
-                <div class="reference-list">
-                    <div class="reference-item">
-                        <div class="reference-name">Sungho Joo</div>
-                        <div class="reference-org">Naver</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Alireza Moradzadeh</div>
-                        <div class="reference-org">Nvidia</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Yechan Noh</div>
-                        <div class="reference-org">Notre Dame University</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Hananeh Oliaei</div>
-                        <div class="reference-org">Princeton University</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Ishan Nadkardi</div>
-                        <div class="reference-org">UT Austin</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Bugra Yalcin</div>
-                        <div class="reference-org">UT Austin</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Sungyoon Kim</div>
-                        <div class="reference-org">UIUC</div>
-                    </div>
-                    <div class="reference-item">
-                        <div class="reference-name">Mingyo Seo</div>
-                        <div class="reference-org">UT Austin</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+                <ul class="ref-list">
+                    <li>Sungho Joo <span class="date">Naver</span></li>
+                    <li>Alireza Moradzadeh <span class="date">Nvidia</span></li>
+                    <li>Yechan Noh <span class="date">Notre Dame University</span></li>
+                    <li>Hananeh Oliaei <span class="date">Princeton University</span></li>
+                    <li>Ishan Nadkarni <span class="date">UT Austin</span></li>
+                    <li>Bugra Yalcin <span class="date">UT Austin</span></li>
+                    <li>Sungyoon Kim <span class="date">UIUC</span></li>
+                    <li>Mingyo Seo <span class="date">UT Austin</span></li>
+                </ul>
+            </article>
 
-    <!-- Contact Section -->
-    <section id="contact" class="section">
-        <div class="container">
-            <div class="section-header">
+            <article>
                 <h2>Contact</h2>
-                <p>Feel free to contact me!</p>
-            </div>
-            <div class="contact-content">
-                <div class="contact-item">
-                    <h3>Email</h3>
-                    <a href="mailto:jinuj2@illinois.edu">jinuj2@illinois.edu</a>
-                </div>
-                <div class="contact-item">
-                    <h3>GitHub</h3>
-                    <a href="https://github.com/jinu-jeong" target="_blank">github.com/jinu-jeong</a>
-                </div>
-            </div>
-        </div>
-    </section>
+                <b>Jinu Jeong</b><br><br>
+                Email: <a href="mailto:jinuj2@illinois.edu">jinuj2@illinois.edu</a><br>
+                GitHub: <a href="https://github.com/jinu-jeong" target="_blank">github.com/jinu-jeong</a>
+            </article>
+        </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 Jinu. All rights reserved.</p>
-        </div>
-    </footer>
+        <!-- Research tab: filled from the RESEARCH list in script.js, newest first -->
+        <section id="tab-research" class="tab" hidden></section>
+    </main>
+
+    <footer>Copyright 2026 Jinu Jeong</footer>
 
     <script src="script.js"></script>
 </body>
 </html>
-

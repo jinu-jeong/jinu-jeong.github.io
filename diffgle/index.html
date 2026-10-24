@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DiffGLE: Differentiable Coarse-Grained Dynamics using Generalized Langevin Equation">
+    <title>DiffGLE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+    <nav class="back-link">
+        <a href="../index.html#research"><i class="fas fa-arrow-left"></i> Jinu Jeong</a>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-body">
+            <div class="container is-max-desktop has-text-centered">
+                <h1 class="title is-1 publication-title">
+                    DiffGLE: Differentiable Coarse-Grained Dynamics using Generalized Langevin Equation
+                </h1>
+                <p class="is-size-5 has-text-weight-semibold venue">Europhysics Letters 156, 47001 (2026)</p>
+
+                <div class="is-size-5 publication-authors">
+                    <span class="author-block"><a href="../index.html">Jinu Jeong</a><sup>1*</sup>,</span>
+                    <span class="author-block">Ishan Nadkarni<sup>2*</sup></span>
+                </div>
+                <div class="is-size-6 publication-authors">
+                    <span class="author-block"><sup>1</sup>University of Illinois at Urbana–Champaign</span>
+                    <span class="author-block"><sup>2</sup>The University of Texas at Austin</span>
+                </div>
+                <div class="is-size-7">
+                    <span class="author-block"><sup>*</sup>These authors contributed equally to this work.</span>
+                </div>
+
+                <div class="publication-links">
+                    <a href="https://doi.org/10.1209/0295-5075/ae9c6e" target="_blank"
+                       class="button is-normal is-rounded is-dark">
+                        <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+                    </a>
+                    <a href="https://arxiv.org/abs/2410.08424" target="_blank"
+                       class="button is-normal is-rounded is-dark">
+                        <span class="icon"><i class="fas fa-file-lines"></i></span><span>arXiv</span>
+                    </a>
+                    <a href="https://github.com/jinu-jeong/Differentiable_GLE/tree/v2" target="_blank"
+                       class="button is-normal is-rounded is-dark">
+                        <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hero teaser">
+        <div class="container is-max-desktop">
+            <img src="static/images/diffgle_cover.jpg" alt="DiffGLE overview" class="figure">
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container is-max-desktop">
+            <!-- Abstract -->
+            <div class="columns is-centered">
+                <div class="column is-four-fifths">
+                    <h2 class="title is-3 has-text-centered">Abstract</h2>
+                    <div class="content has-text-justified">
+                        <p>
+                            Capturing dynamical fidelity at the coarse-grained scale remains a central challenge in
+                            systematic molecular modelling. The generalized Langevin equation, rooted in the
+                            Mori–Zwanzig formalism, provides a principled framework for representing the memory friction
+                            and stochastic forces induced by eliminated microscopic degrees of freedom. In practice,
+                            however, parameterising its memory kernel is difficult because the exact kernel is a
+                            history-dependent projected-dynamics object coupled by the fluctuation–dissipation theorem to
+                            coloured random forces that are not directly observable from ordinary trajectories. Here we
+                            combine differentiable simulation with a coloured-noise ansatz to learn non-Markovian memory
+                            kernels in a top-down manner. The random force is represented by a trainable filter whose
+                            autocorrelation defines the friction memory, enforcing fluctuation–dissipation consistency by
+                            construction. The filter is optimised by backpropagating through coarse-grained generalized
+                            Langevin trajectories to match reference velocity autocorrelation functions, avoiding explicit
+                            projected-force reconstruction. We demonstrate the approach on bulk water, bulk carbon
+                            dioxide, and a single particle star-polymer memory benchmark. Across all these systems, the
+                            proposed framework accurately reproduces the target dynamical correlations, demonstrating
+                            that differentiable simulation enables direct optimisation of non-Markovian memory kernels
+                            from time-correlation observables.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Method -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">Method</h2>
+                <img src="static/images/methodology.jpg" alt="DiffGLE optimisation workflow" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        The CG state is propagated with a fixed conservative force and a trainable non-Markovian GLE
+                        memory kernel. The coloured-noise filter generates the random force, and its autocorrelation
+                        defines the memory kernel through the fluctuation–dissipation relation. Forward simulation
+                        produces a velocity autocorrelation function (VACF), while gradients of the VACF error are
+                        propagated backward through the differentiable trajectory to update the filter parameters.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Optimization animation -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">Optimisation in action</h2>
+                <img src="static/images/co2_diffgle_optimization.gif" alt="CO2 DiffGLE optimisation" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        Training on CO<sub>2</sub>: the VACF, the learned coloured-noise filter, the FDT memory kernel
+                        and the training loss over saved optimisation iterations.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">Results</h2>
+                <img src="static/images/main_results.jpg" alt="Results for CO2, H2O and the star polymer" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        Rows show CO<sub>2</sub>, H<sub>2</sub>O, and the force-free star-polymer memory benchmark.
+                        Left: reference VACF (black), intermediate differentiable-GLE trajectories, and the final
+                        DiffGLE result (orange); insets show the RDF for the molecular fluids. Middle and right: the
+                        learned coloured-noise filter and the FDT memory kernel M(τ) computed from its autocorrelation.
+                        Thick curves are the final optimised filter and kernel; faint curves are intermediate
+                        iterates, not uncertainty bands. Insets in the right panels show the training loss.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Gradients -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">Direct vs. adjoint gradients</h2>
+                <img src="static/images/gradient.jpg" alt="Gradient pathways and computational scaling" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        Left: normalised gradient of the VACF loss with respect to the filter parameters, computed by
+                        direct backpropagation and by the adjoint route for the same fixed-noise CO<sub>2</sub>
+                        trajectory. Right: peak GPU memory and wall time as the VACF horizon grows. Direct
+                        backpropagation stores the trajectory and its memory grows about linearly, while the adjoint
+                        keeps memory nearly constant by recomputing the trajectory during the backward pass.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="BibTeX">
+        <div class="container is-max-desktop content">
+            <h2 class="title is-3">BibTeX</h2>
+            <pre><code>@article{jeong2026diffgle,
+  title   = {DiffGLE: Differentiable coarse-grained dynamics using generalized Langevin equation},
+  author  = {Jeong, Jinu and Nadkarni, Ishan},
+  journal = {Europhysics Letters},
+  volume  = {156},
+  number  = {4},
+  pages   = {47001},
+  year    = {2026},
+  doi     = {10.1209/0295-5075/ae9c6e}
+}</code></pre>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="content has-text-centered">
+            <p>Page layout adapted from the <a href="https://github.com/nerfies/nerfies.github.io" target="_blank">Nerfies</a> project page template.</p>
+        </div>
+    </footer>
+</body>
+</html>

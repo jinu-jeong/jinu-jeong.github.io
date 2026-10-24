@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cameras Are All You Need for Visual Force Sensing">
+    <title>Visual Force Sensing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+    <nav class="back-link">
+        <a href="../index.html#research"><i class="fas fa-arrow-left"></i> Jinu Jeong</a>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-body">
+            <div class="container is-max-desktop has-text-centered">
+                <h1 class="title is-1 publication-title">
+                    Cameras Are All You Need for Visual Force Sensing
+                </h1>
+                <p class="is-size-5 venue">
+                    Estimating contact force and location on a soft robotic finger from two ordinary RGB cameras,
+                    one fixed in the scene and one on the gripper
+                </p>
+                <p class="is-size-6 has-text-weight-semibold venue">Manuscript in preparation, 2026</p>
+
+                <div class="is-size-5 publication-authors">
+                    <span class="author-block"><a href="../index.html">Jinu Jeong</a></span>
+                </div>
+
+                <div class="publication-links">
+                    <a href="https://github.com/jinu-jeong/Robotics_simulator" target="_blank"
+                       class="button is-normal is-rounded is-dark">
+                        <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hero teaser">
+        <div class="container is-max-widescreen">
+            <img src="static/images/demo_finray_pla_action_figure.gif" alt="Franka Panda with two PLA Fin Ray fingers approaches a scanned action figure, squeezes it while the close-up shows the deformation field and the vision-sensed and ground-truth normal forces, then lifts it" class="figure">
+            <div class="content has-text-justified caption">
+                <p>
+                    A Franka Panda with two Fin Ray fingers 3D-printed in PLA (E = 3.5 GPa, 0.64 mm walls, 0.53 mm ribs)
+                    grasps an 80 g action figure and lifts it. Force feedback comes from two plain RGB cameras, one
+                    fixed in the scene and one on the gripper: both frames → ResNet-18 → q → reduced FEM model. During
+                    the squeeze the view moves in: the finger is coloured by the true deformation |u| (white → red,
+                    shape exaggerated ×5), and the arrows show the normal force on each finger, vision-sensed (red) vs
+                    ground truth (black). During the lift and hold the plots show fingertip deflection, contact
+                    position and contact force. The status panel (top left) shows the stage, the sensed and true
+                    values, and the sensing rate (compute time from a pair of camera frames to the force, rendering
+                    excluded). Force error 3.8 %, contact error 0.4 mm, sensing 374 Hz (single run; the controller
+                    never uses the true force).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container is-max-desktop">
+            <!-- Overview -->
+            <div class="columns is-centered">
+                <div class="column is-four-fifths">
+                    <h2 class="title is-3 has-text-centered">Overview</h2>
+                    <div class="content has-text-justified">
+                        <p>
+                            Compliant fingers make grasps forgiving, but the robot then does not know how hard it is
+                            squeezing or where it touches. Instead of learning force from pixels, this work learns the
+                            <i>geometry</i>: a network reads the camera images and predicts an 8-dimensional deformation
+                            state q of the finger. An interpretable reduced finite-element model then turns q into the
+                            contact location and the contact force.
+                        </p>
+                        <ul>
+                            <li><b>Learn deformation, not force.</b> The network predicts only q and never sees a force label.</li>
+                            <li><b>Two plain cameras, one network.</b> A camera fixed in the scene and a camera on the gripper (12 cm above the fingers, moving with them) see the fingers; one ResNet-18 reads both RGB frames, stacked as six channels.</li>
+                            <li><b>Physics after the network.</b> An 8 × 8 reduced FEM model turns q into contact location and force.</li>
+                            <li><b>One pipeline across materials.</b> Fin Ray fingers from 26 MPa TPU to 3.5 GPa PLA use the same pipeline; per finger only the stiffness matrix, the POD basis and the network change.</li>
+                            <li><b>Camera-only closed-loop grasping.</b> A Franka Panda with two Fin Ray fingers lifts household objects using force feedback from the two cameras only.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Method -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">Method</h2>
+                <img src="static/images/pipeline.jpg" alt="Pipeline: frames of the fixed scene camera and the gripper camera → vision module (ResNet-18 on both frames) → reduced deformation q → physics module (Kalman filter, contact search on the grasp face, Galerkin ROM force) → output on the finger (contact location and normal force) → grasp PI controller" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        A camera fixed in the scene and a camera on the gripper observe the fingers. The vision module,
+                        one ResNet-18 learned once and then frozen, reads both RGB frames stacked as six channels and
+                        predicts the deformation state q. The physics module Kalman-filters q, finds the contact
+                        location by a residual search over the grasp face, and turns q into the normal contact force with
+                        a linear FEM model reduced by proper orthogonal decomposition (POD) to 8 modes. For the Fin Ray
+                        finger, the internal ribs never touch the object and are condensed out, so the reduced model
+                        lives on the exterior nodes only. The contact location and force on the finger drive the grasp
+                        PI controller; as the jaw closes and the arm lifts, the cameras see the new deformation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Materials and objects (paper Fig. 4) -->
+            <div class="block-section">
+                <h2 class="title is-3 has-text-centered">One method, multiple finger materials</h2>
+                <img src="static/images/demo_materials_grid.gif" alt="Grid of twelve grasps: rows are Fin Ray fingers of TPU 95A, PETG, PLA and epoxy, columns are an action figure, a rubber dog toy and a doll" class="figure">
+                <div class="content has-text-justified caption">
+                    <p>
+                        Twelve grasps: Fin Ray fingers of four materials (rows, 26 MPa to 3.5 GPa) grasping three
+                        scanned household objects (columns). One pipeline, changed only in the finger model and its
+                        retrained ResNet-18; the mechanics model is rebuilt for each finger's geometry and material. Each
+                        cell shows the grasp and the tip bend, contact position and contact force over time,
+                        vision-sensed (red, dashed) vs ground truth (black). Every grasp lifts the object with force
+                        feedback from the two cameras only. Force error (raw median over lift and hold, one run each;
+                        contact error 0.26–0.85 mm):
+                    </p>
+                    <table class="table is-narrow is-fullwidth">
+                        <thead>
+                            <tr><th>Finger</th><th>E</th><th>Action figure</th><th>Dog toy</th><th>Doll</th><th>Sensing rate</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>TPU 95A</td><td>26 MPa</td><td>4.6 %</td><td>1.1 %</td><td>1.1 %</td><td>316–319 Hz</td></tr>
+                            <tr><td>PETG</td><td>1.47 GPa</td><td>5.9 %</td><td>1.5 %</td><td>3.8 %</td><td>374–382 Hz</td></tr>
+                            <tr><td>PLA</td><td>3.5 GPa</td><td>3.8 %</td><td>4.3 %</td><td>1.4 %</td><td>374–375 Hz</td></tr>
+                            <tr><td>Epoxy</td><td>3.0 GPa</td><td>6.3 %</td><td>0.5 %</td><td>0.7 %</td><td>376–379 Hz</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="content has-text-centered">
+            <p>Page layout adapted from the <a href="https://github.com/nerfies/nerfies.github.io" target="_blank">Nerfies</a> project page template.</p>
+        </div>
+    </footer>
+</body>
+</html>
