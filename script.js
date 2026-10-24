@@ -2,13 +2,23 @@
 // date: YYYYMMDD. image: optional thumbnail path. links: label -> URL.
 const RESEARCH = [
     {
+        date: 20261024,
+        title: 'Robotics Simulator: Compliant FEM Fingers on a Franka Panda',
+        authors: 'Jinu Jeong',
+        venue: 'Open-source software, v0.1, 2026',
+        links: {
+            Code: 'https://github.com/jinu-jeong/Robotics_simulator',
+        },
+    },
+    {
         date: 20261007,
-        title: 'Cameras Are All You Need for Visual Force Sensing',
+        title: 'Pix to Force: Physics-Aware Visual Force Sensing',
         authors: 'Jinu Jeong',
         venue: 'Manuscript in preparation, 2026',
         links: {
             Webpage: 'compliant-finger/index.html',
-            Code: 'https://github.com/jinu-jeong/Robotics_simulator',
+            Code: 'https://github.com/jinu-jeong/Visual_force_sensing',
+            Simulator: 'https://github.com/jinu-jeong/Robotics_simulator',
         },
     },
     {
@@ -44,6 +54,7 @@ const LINK_ICONS = {
     Paper: 'fas fa-file-pdf',
     arXiv: 'fas fa-file-lines',
     Code: 'fab fa-github',
+    Simulator: 'fas fa-robot',
 };
 
 function renderResearch() {

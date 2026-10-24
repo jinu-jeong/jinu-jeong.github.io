@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Cameras Are All You Need for Visual Force Sensing">
-    <title>Visual Force Sensing</title>
+    <meta name="description" content="Pix to Force: Physics-Aware Visual Force Sensing">
+    <title>Pix to Force</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="static/css/index.css">
@@ -18,7 +18,7 @@
         <div class="hero-body">
             <div class="container is-max-desktop has-text-centered">
                 <h1 class="title is-1 publication-title">
-                    Cameras Are All You Need for Visual Force Sensing
+                    Pix to Force: Physics-Aware Visual Force Sensing
                 </h1>
                 <p class="is-size-5 venue">
                     Estimating contact force and location on a soft robotic finger from two ordinary RGB cameras,
@@ -31,9 +31,13 @@
                 </div>
 
                 <div class="publication-links">
-                    <a href="https://github.com/jinu-jeong/Robotics_simulator" target="_blank"
+                    <a href="https://github.com/jinu-jeong/Visual_force_sensing" target="_blank"
                        class="button is-normal is-rounded is-dark">
                         <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                    </a>
+                    <a href="https://github.com/jinu-jeong/Robotics_simulator" target="_blank"
+                       class="button is-normal is-rounded is-dark">
+                        <span class="icon"><i class="fas fa-robot"></i></span><span>Simulator</span>
                     </a>
                 </div>
             </div>
@@ -72,7 +76,10 @@
                             squeezing or where it touches. Instead of learning force from pixels, this work learns the
                             <i>geometry</i>: a network reads the camera images and predicts an 8-dimensional deformation
                             state q of the finger. An interpretable reduced finite-element model then turns q into the
-                            contact location and the contact force.
+                            contact location and the contact force. The robot, the compliant FEM fingers, the cameras and
+                            the grasp loop come from a separate open-source
+                            <a href="https://github.com/jinu-jeong/Robotics_simulator" target="_blank">robotics simulator</a>;
+                            the sensing plugs into its grasp loop as the force feedback.
                         </p>
                         <ul>
                             <li><b>Learn deformation, not force.</b> The network predicts only q and never sees a force label.</li>
@@ -96,8 +103,8 @@
                         predicts the deformation state q. The physics module Kalman-filters q, finds the contact
                         location by a residual search over the grasp face, and turns q into the normal contact force with
                         a linear FEM model reduced by proper orthogonal decomposition (POD) to 8 modes. For the Fin Ray
-                        finger, the internal ribs never touch the object and are condensed out, so the reduced model
-                        lives on the exterior nodes only. The contact location and force on the finger drive the grasp
+                        finger, the simulator condenses out the internal ribs, which never touch the object, so the
+                        reduced model lives on the exterior nodes only. The contact location and force on the finger drive the grasp
                         PI controller; as the jaw closes and the arm lifts, the cameras see the new deformation.
                     </p>
                 </div>
