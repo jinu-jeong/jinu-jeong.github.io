@@ -7,6 +7,7 @@ const RESEARCH = [
         authors: 'Jinu Jeong',
         venue: 'Open-source software, v0.1, 2026',
         links: {
+            Webpage: 'https://physics-dogma.github.io/',
             Code: 'https://github.com/Physics-Dogma/Physics-Dogma',
         },
     },
