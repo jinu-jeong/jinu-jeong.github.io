@@ -3,7 +3,7 @@
 const RESEARCH = [
     {
         date: 20261024,
-        title: 'Robotics Simulator: Compliant FEM Fingers on a Franka Panda',
+        title: 'Physics Dogma',
         authors: 'Jinu Jeong',
         venue: 'Open-source software, v0.1, 2026',
         links: {
