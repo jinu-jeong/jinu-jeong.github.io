@@ -7,7 +7,7 @@ const RESEARCH = [
         authors: 'Jinu Jeong',
         venue: 'Open-source software, v0.1, 2026',
         links: {
-            Code: 'https://github.com/jinu-jeong/Robotics_simulator',
+            Code: 'https://github.com/Physics-Dogma/Physics-Dogma',
         },
     },
     {
