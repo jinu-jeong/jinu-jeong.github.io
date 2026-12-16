@@ -1,7 +1,10 @@
 function cellProjection(c,s){
-    return (x,y,z)=>{
+    return (x,y,z,out=[])=>{
         const d=x*s+z*c;
-        return [230+231*(x*c-z*s),179+231*(.38*d-.925*y),.925*d+.38*y];
+        out[0]=230+231*(x*c-z*s);
+        out[1]=179+231*(.38*d-.925*y);
+        out[2]=.925*d+.38*y;
+        return out;
     };
 }
 
@@ -70,7 +73,7 @@ function bulkPanel(md, ptr) {
         const project=cellProjection(c,s);
         ctx.clearRect(0,0,460,450);
         drawCellEdges(ctx,project,false);
-        for(let i=0;i<n;i++) beads[i]=project(xyz[3*i]/box-.5,xyz[3*i+1]/box-.5,xyz[3*i+2]/box-.5);
+        for(let i=0;i<n;i++) project(xyz[3*i]/box-.5,xyz[3*i+1]/box-.5,xyz[3*i+2]/box-.5,beads[i]);
         beads.sort((a,b)=>a[2]-b[2]);
         for(const [x,y,z] of beads){
             const r=11.6+2*z;
@@ -89,17 +92,28 @@ function flowPanel(){
     // Each step adds one pair of inner/outer stations on each side.
     // The last stop restores the middle row and bypasses CMS altogether.
     const ranks=[...Array.from({length:29},(_,i)=>19+4*i),189];
-    const fullFluid=()=>+rank.value>pipeData.models.length;
+    let modeCount;
+    const fullFluid=()=>modeCount>pipeData.models.length;
     let wall,phase=0;
     function step(){
         solver.advance();
-        if(!fullFluid()) solver.reconstruct(+rank.value);
+        if(!fullFluid()) solver.reconstruct(modeCount);
         wall.advance(solver.full,fullFluid()?solver.full:solver.reduced);
     }
     function settle(){
+        modeCount=+rank.value;
         wall=wallSolver(pipeData.dt,ranks[+dofs.value]);
         // Start the new basis at the same phase after four settling cycles.
         for(let i=0;i<4*pipeData.steps;i++) step();
+        document.querySelector('#fluid-rank').textContent=fullFluid()?'FOM · 64':'POD · '+rank.value;
+        rank.setAttribute('aria-valuetext',fullFluid()?'Full fluid model':rank.value+' POD modes');
+        document.querySelector('#comparison-title').textContent=wall.fullOrder && fullFluid()
+            ? 'Full model' : wall.fullOrder ? 'Full solid model' : 'Reduced order model';
+        document.querySelector('#solid-rank').textContent=wall.rank+' / 189';
+        document.querySelector('#saved-dofs').textContent=wall.fullOrder
+            ? '0 DOFs removed · CMS off'
+            : (189-wall.rank)+' DOFs removed · '+wall.modes+' fixed-interface modes';
+        dofs.setAttribute('aria-valuetext',wall.rank+' retained, '+(189-wall.rank)+' removed');
     }
     settle();
     const particles=Array.from({length:19},(_,i)=>
@@ -115,23 +129,30 @@ function flowPanel(){
         return v=>table[Math.max(0,Math.min(255,Math.round(v*255)))];
     }
     const fluidColor=palette(water),solidColor=palette(shell);
+    const peak=document.querySelector('#peak-wall');
+    let elapsed=0;
+    function display(el,value){
+        if(el.textContent!==value) el.textContent=value;
+    }
+    let shade;
     const redraw=runPanel('pipe',(ctx,dt)=>{
         phase+=dt*pipeData.steps/4500;
         while(phase>=1){step();phase--;}
         wall.reconstruct();
-        fluidError.textContent=(100*wall.fluidError()).toFixed(2)+'%';
-        solidError.textContent=(100*wall.error()).toFixed(3)+'%';
-        document.querySelector('#fluid-rank').textContent=fullFluid()?'FOM · 64':'POD · '+rank.value;
-        rank.setAttribute('aria-valuetext',fullFluid()?'Full fluid model':rank.value+' POD modes');
-        document.querySelector('#comparison-title').textContent=wall.fullOrder && fullFluid()
-            ? 'Full model' : wall.fullOrder ? 'Full solid model' : 'Reduced order model';
-        document.querySelector('#solid-rank').textContent=wall.rank+' / 189';
-        document.querySelector('#saved-dofs').textContent=wall.fullOrder
-            ? '0 DOFs removed · CMS off'
-            : (189-wall.rank)+' DOFs removed · '+wall.modes+' fixed-interface modes';
-        dofs.setAttribute('aria-valuetext',wall.rank+' retained, '+(189-wall.rank)+' removed');
-        const max=Math.max(...wall.full.map(Math.abs));
-        document.querySelector('#peak-wall').textContent=max.toFixed(2);
+        if(!shade){
+            shade=ctx.createLinearGradient(0,-82,0,82);
+            shade.addColorStop(0,'#7193cc');shade.addColorStop(.5,'#f3faff');shade.addColorStop(1,'#7193cc');
+        }
+        // Sample diagnostics at 5 Hz and immediately after a control change.
+        elapsed+=dt;
+        if(!dt || elapsed>=200){
+            elapsed=0;
+            display(fluidError,(100*wall.fluidError()).toFixed(2)+'%');
+            display(solidError,(100*wall.error()).toFixed(3)+'%');
+            let max=0;
+            for(const d of wall.full) max=Math.max(max,Math.abs(d));
+            display(peak,max.toFixed(2));
+        }
         ctx.clearRect(0,0,920,330);
         ctx.save();
         ctx.translate(0,165);
@@ -155,8 +176,6 @@ function flowPanel(){
             // Far half of the lumen.
             for(let i=lo;i<hi;i++){
                 const r=radius(i),s=radius(i+1);
-                const shade=ctx.createLinearGradient(0,-r,0,r);
-                shade.addColorStop(0,'#7193cc');shade.addColorStop(.5,'#f3faff');shade.addColorStop(1,'#7193cc');
                 poly([[x(i),-r],[x(i+1),-s],[x(i+1),s],[x(i),r]],shade,'#9db9d388');
             }
             // No-slip radial profiles with advected leftward tracers.

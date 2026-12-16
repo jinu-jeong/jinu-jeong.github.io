@@ -49,6 +49,7 @@ impl Model {
         }
         ids
     }
+    #[cfg(test)]
     fn order(&self, ids: [u32; 5]) -> f64 {
         let mut q = 1.;
         for a in 1..5 {
@@ -147,20 +148,6 @@ pub extern "C" fn reseed() {
         if m.target < 273.15 && m.seed.age >= RELEASE {
             m.begin_seed()
         }
-    })
-}
-#[no_mangle]
-pub extern "C" fn local_order() -> f64 {
-    super::SIM.with_borrow(|m| m.order(m.nearest(m.seed.ids[0] as usize)))
-}
-#[no_mangle]
-pub extern "C" fn mean_order() -> f64 {
-    super::SIM.with_borrow(|m| {
-        (0..N)
-            .step_by(3)
-            .map(|i| m.order(m.nearest(i)))
-            .sum::<f64>()
-            / (N / 3) as f64
     })
 }
 #[test]

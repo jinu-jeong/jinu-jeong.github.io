@@ -6,12 +6,6 @@
     <meta name="description" content="Jinu Jeong's personal homepage">
     <title>Jinu Jeong</title>
     <link rel="stylesheet" href="style.css">
-    <script defer src="simulation/model.js"></script>
-    <script defer src="simulation/renderer.js"></script>
-    <script defer src="simulation/pod-data.js"></script>
-    <script defer src="simulation/pipe.js"></script>
-    <script defer src="simulation/wall.js"></script>
-    <script defer src="simulation/scales.js"></script>
     <script defer src="script.js"></script>
 </head>
 <body id="about">
@@ -47,15 +41,11 @@
         <section class="scales" aria-label="Water from individual atoms to elastic pipe flow">
             <svg class="zoom-links" aria-hidden="true"></svg>
             <figure>
-                <figcaption><small>01 &nbsp; / &nbsp; 1 nm</small><h3>All-atom MD</h3></figcaption>
+                <figcaption><small>01 &nbsp; / &nbsp; 1 nm</small><h3 id="aa-title">All-atom MD</h3></figcaption>
                 <div class="scene">
-                    <div class="seed-panel">
-                        <span id="seed-state"></span>
-                        <span id="order"></span>
-                        <button id="reseed" type="button" hidden>Reseed</button>
-                    </div>
+                    <button id="reseed" type="button" hidden>Reseed</button>
                     <canvas id="gpu" aria-hidden="true"></canvas>
-                    <canvas id="simulation" role="img" aria-label="Bulk water with periodic boundaries in all three directions"></canvas>
+                    <canvas id="simulation" role="img" aria-labelledby="aa-title"></canvas>
                 </div>
                 <div class="legend"><span>0.99 g/cm³ · ⟨T⟩ <span id="temperature">—</span> K</span></div>
                 <p>Bulk water · 33 molecules</p>
@@ -101,7 +91,7 @@
                 <summary>Simulation notes</summary>
                 <p>The highlighted regions illustrate changes in scale. Each view uses an independent model. Both MD models run four steps per frame at 30 FPS. Atomistic time advances by 4 fs per frame and coarse-grained time by 4, 8 or 12 fs. The continuum model runs independently. The atomistic model uses constrained O–H bonds, a 1 fs step and a Nosé–Hoover thermostat with a 300 K default target. ⟨T⟩ averages all atomistic steps after the 2 ps warm-up or the most recent target change. Molecules cross periodic boundaries intact. Electrostatics use a conducting reaction field with a 0.5 nm cutoff.</p>
                 <p>Assisted nucleation demo. Lower the target below 273.15 K to cool five molecules once. The blue ring tracks the central oxygen and teal rings track its four initial neighbors. A tetrahedral restraint ramps up for 0.18 ps, holds until 0.8 ps and fades out by 1.2 ps. Raise the target above the threshold to cancel. Reseed repeats the experiment.</p>
-                <p>Dashed lines indicate candidate hydrogen bonds near the seed (O–O below 0.35 nm and donor O–H within 30° of O–O). Lines across periodic faces are omitted. q₀ measures tetrahedral order around the center using its current four nearest oxygen neighbors. ⟨q⟩ averages all 33 sites. A perfect tetrahedron has q = 1. Neither value measures ice fraction. The trigger is illustrative and the model’s melting point is unverified.</p>
+                <p>Dashed lines indicate candidate hydrogen bonds near the seed (O–O below 0.35 nm and donor O–H within 30° of O–O). Lines across periodic faces are omitted. The trigger is illustrative and the model’s melting point is unverified.</p>
                 <p>The periodic bead model uses the <a href="https://github.com/jinu-jeong/Differentiable_GLE/tree/v2">DiffGLE water potential and learned filter</a> from iteration 299 with a smaller box and linear force interpolation. The CG thermostat stays at 300 K. The integrator retains the 1 fs noise history and weights friction samples by the selected time interval. Each bead represents one molecular center of mass.</p>
                 <p>Flow runs right to left through a 4 μm long, 1 μm diameter pipe. Each model solves the entire domain. The cutaway shows the left half of the selected solution and the right half of the full solution. The dashed line marks the comparison. Radial displacement is magnified 100× and wall thickness 3×.</p>
                 <p>The inlet profile comes from axisymmetric unsteady Stokes flow at Womersley number 2.4. POD–Galerkin uses 240 snapshots of the same cycle. A one-way thin-tube approximation carries the inlet profile from right to left at 20 m/s. Local pressure follows p = ρcū, using the delayed mean velocity and a velocity scale of 0.085 m/s. The transit time is 200 ns. Reflections, viscous attenuation along the pipe and wall feedback are omitted.</p>

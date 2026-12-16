@@ -119,7 +119,7 @@ impl Model {
             for j in 0..i {
                 let d: [f64; 3] = std::array::from_fn(|k| {
                     let dx = self.x[i][k] - self.x[j][k];
-                    dx - BOX * (dx / BOX).round()
+                    dx - BOX * (dx / BOX).round_ties_even()
                 });
                 let r2 = d.iter().map(|x| x * x).sum::<f64>();
                 // O-H distances are constrained. H-H spring allows angle bending.

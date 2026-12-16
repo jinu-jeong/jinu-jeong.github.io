@@ -1,6 +1,6 @@
 const canvas = document.querySelector('#simulation');
 const surface = document.querySelector('#gpu');
-const ctx = canvas.getContext('2d');
+let ctx;
 // Match the backing store to the displayed size, up to 2x resolution.
 function resize() {
     const scale = Math.min(2, canvas.clientWidth * window.devicePixelRatio / 460);
@@ -24,6 +24,7 @@ toggle.addEventListener('click',()=>setPlayback(!paused));
 motion.addEventListener('change',()=>setPlayback(motion.matches));
 
 async function start() {
+    ctx = canvas.getContext("2d");
     const bytes = Uint8Array.from(atob(modelBytes), c => c.charCodeAt(0));
     const { instance } = await WebAssembly.instantiate(bytes);
     const md = instance.exports;
@@ -59,20 +60,13 @@ async function start() {
     bindControl('cg-dt','fs',value=>md.set_cg_dt(value));
 
     const seedIds=new Uint32Array(md.memory.buffer,md.seed_ids(),5);
-    const status=document.getElementById('seed-state');
-    const order=document.getElementById('order');
     const repeat=document.getElementById('reseed');
     const xyz=i=>[positions[3*i],positions[3*i+1],positions[3*i+2]];
     const delta=(a,b)=>a.map((x,k)=>x-b[k]-Math.round(x-b[k]));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    function drawOrder(project){
+    function drawSeed(project){
         const age=md.seed_age(), enabled=age<=1200;
-        const state=age<180?'Local cooling':age<800?'Assisted ordering':
-            age<1200?'Releasing bias':age===1200?'Bias off':'Seed below 273 K';
-        if(status.textContent!==state) status.textContent=state;
-        repeat.hidden=age!==1200;
-        const text=(enabled?'q₀ '+md.local_order().toFixed(2)+' · ':'')+'⟨q⟩ '+md.mean_order().toFixed(2);
-        if(order.textContent!==text) order.textContent=text;
+        if(repeat.hidden !== (age!==1200)) repeat.hidden=age!==1200;
         if(!enabled) return;
         const point=p=>project(...p.map(x=>x-.5));
         ctx.save();
@@ -140,7 +134,7 @@ async function start() {
         if(renderGL) renderGL(c,s);
         else drawFallback(project);
         drawCellEdges(ctx,project,true);
-        drawOrder(project);
+        drawSeed(project);
     }
 
     function drawFallback(project) {
@@ -218,4 +212,23 @@ async function start() {
     document.addEventListener('playback',refresh);
     document.addEventListener('visibilitychange',refresh);
 }
-start();
+
+// Direct links to research and education need no simulation downloads or warm-up.
+const simulationLoader = new IntersectionObserver((entries, observer) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const modules = ['model', 'renderer', 'pod-data', 'pipe', 'wall', 'scales'];
+    Promise.all(modules.map(name => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = 'simulation/' + name + '.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+    }))).then(start).catch(error => {
+        console.error(error);
+        toggle.disabled = true;
+        toggle.textContent = 'Simulation unavailable';
+    });
+});
+simulationLoader.observe(document.querySelector('.scales'));
