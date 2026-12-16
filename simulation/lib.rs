@@ -1,3 +1,4 @@
+mod pipe;
 mod cg;
 mod seed;
 // Units: nm, ps, u.

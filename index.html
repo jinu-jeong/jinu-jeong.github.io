@@ -71,7 +71,7 @@
                 <div class="scene">
                     <canvas id="pipe" role="img" aria-label="Elastic pipe cutaway with leftward pulsatile water flow. Reduced model on the left and full fluid and wall models on the right."></canvas>
                 </div>
-                <div class="legend">64 fluid DOFs · 189 solid DOFs</div>
+                <div class="legend">64 fluid DOFs · 252 solid DOFs</div>
                 <p>Peak outer displacement <span id="peak-wall"></span> nm</p>
                 <div class="legend key">Velocity <span class="velocity"></span> uₘₐₓ</div>
                 <div class="legend key">Wall |u| <span class="wall-key"></span> 1.00 nm</div>
@@ -79,11 +79,11 @@
             <figure class="rom">
                 <figcaption><small>04 &nbsp; / &nbsp; Model comparison</small><h3 id="comparison-title">Reduced order model</h3></figcaption>
                 <div class="scene" aria-hidden="true"></div>
-                <div class="legend"><span id="fluid-rank">POD · 2</span> &nbsp; Solid · <span id="solid-rank">67 / 189</span></div>
+                <div class="legend"><span id="fluid-rank">POD · 2</span> &nbsp; Solid · <span id="solid-rank">67 / 252</span></div>
                 <p>Fluid error <span id="pod-error"></span> · Wall error <span id="wall-error"></span></p>
                 <label class="modes">Fluid POD <input id="modes" type="range" min="1" max="5" step="1" value="2"></label>
-                <label class="modes">Solid DOFs <input id="cms" type="range" min="0" max="29" step="1" value="12"></label>
-                <p class="savings"><span id="saved-dofs">122 DOFs removed · 5 fixed-interface modes</span></p>
+                <label class="modes">Solid DOFs <input id="cms" type="range" min="19" max="252" step="1" value="67"></label>
+                <p class="savings"><span id="saved-dofs">185 DOFs removed · 5 fixed-interface modes</span></p>
             </figure>
         </section>
         <div class="controls">
@@ -94,8 +94,8 @@
                 <p>Dashed lines indicate candidate hydrogen bonds near the seed (O–O below 0.35 nm and donor O–H within 30° of O–O). Lines across periodic faces are omitted. The trigger is illustrative and the model’s melting point is unverified.</p>
                 <p>The periodic bead model uses the <a href="https://github.com/jinu-jeong/Differentiable_GLE/tree/v2">DiffGLE water potential and learned filter</a> from iteration 299 with a smaller box and linear force interpolation. The CG thermostat stays at 300 K. The integrator retains the 1 fs noise history and weights friction samples by the selected time interval. Each bead represents one molecular center of mass.</p>
                 <p>Flow runs right to left through a 4 μm long, 1 μm diameter pipe. Each model solves the entire domain. The cutaway shows the left half of the selected solution and the right half of the full solution. The dashed line marks the comparison. Radial displacement is magnified 100× and wall thickness 3×.</p>
-                <p>The inlet profile comes from axisymmetric unsteady Stokes flow at Womersley number 2.4. POD–Galerkin uses 240 snapshots of the same cycle. A one-way thin-tube approximation carries the inlet profile from right to left at 20 m/s. Local pressure follows p = ρcū, using the delayed mean velocity and a velocity scale of 0.085 m/s. The transit time is 200 ns. Reflections, viscous attenuation along the pipe and wall feedback are omitted.</p>
-                <p>The solid model uses 64 axial intervals and two radial elements with fixed ends and radial motion only. Illustrative parameters are 50 nm thickness, 8 MPa modulus, 1,200 kg/m³ density and 0.04 N/m axial tension. The right cut face shows two moving layers. On the left, the CMS slider selects retained degrees of freedom (DOFs). Each retained axial station contributes inner and outer radial displacements. Other surface nodes are interpolated between these stations. The 63 middle nodes are reconstructed using Craig–Bampton constraint shapes and five fixed-interface modes. Mesh lines follow the retained stations. The last solid slider position switches from 131 reduced DOFs to all 189 physical DOFs. Set both sliders fully right to disable both reductions. Errors compare full-length velocity profiles and both wall surfaces.</p>
+                <p>The inlet profile comes from axisymmetric unsteady Stokes flow at Womersley number 2.4. POD–Galerkin uses 240 snapshots of the same cycle. A one-way thin-tube approximation carries the inlet profile from right to left at 24.5 m/s. Local pressure follows p = ρcū, using the delayed mean velocity and a velocity scale of 0.085 m/s. The transit time is approximately 163 ns. Reflections, viscous attenuation along the pipe and wall feedback are omitted.</p>
+                <p>The solid model uses 64 axial intervals and three radial elements with fixed ends and radial motion only. Illustrative parameters are 75 nm thickness, 8 MPa modulus, 1,200 kg/m³ density and 0.04 N/m axial tension. The right cut face shows three moving layers. On the left, the CMS slider selects retained degrees of freedom (DOFs). The minimum model retains 14 surface coordinates and five fixed-interface modes. A fixed random sequence adds shared radial corrections at progressively finer axial stations, then independent nodal corrections through the thickness. Dots mark retained coordinates on the visible half. The same slider value always restores the same basis. At 252 DOFs both sides use the full solid model. Set both sliders fully right to disable both reductions. Errors compare full-length velocity profiles and both wall surfaces.</p>
             </details>
             <button id="playback" type="button">Pause motion</button>
         </div>

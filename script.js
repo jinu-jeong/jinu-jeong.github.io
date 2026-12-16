@@ -32,8 +32,8 @@ async function start() {
     // Allocate history before making typed views, as memory can grow.
     const ptr=md.cg_step(50);
     const bulk = document.getElementById("bulk");
+    flowPanel(md);
     const drawBulk = bulkPanel(md,ptr);
-    flowPanel();
     md.advance(1000);
     md.advance(1000);
     const positions = new Float64Array(md.memory.buffer, md.atoms(), md.count()*3);
@@ -217,7 +217,7 @@ async function start() {
 const simulationLoader = new IntersectionObserver((entries, observer) => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
-    const modules = ['model', 'renderer', 'pod-data', 'pipe', 'wall', 'scales'];
+    const modules = ['model', 'renderer', 'scales'];
     Promise.all(modules.map(name => new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.async = false;

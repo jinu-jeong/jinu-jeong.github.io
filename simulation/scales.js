@@ -85,35 +85,45 @@ function bulkPanel(md, ptr) {
     };
 }
 
-function flowPanel(){
+function flowPanel(md){
     const rank=document.querySelector('#modes'), dofs=document.querySelector('#cms');
     const fluidError=document.querySelector('#pod-error'), solidError=document.querySelector('#wall-error');
-    const solver=pipeSolver(pipeData);
-    // Each step adds one pair of inner/outer stations on each side.
-    // The last stop restores the middle row and bypasses CMS altogether.
-    const ranks=[...Array.from({length:29},(_,i)=>19+4*i),189];
-    let modeCount;
-    const fullFluid=()=>modeCount>pipeData.models.length;
+    const total=md.pipe_dofs(), steps=md.pipe_steps();
+    const fullFluid=()=>+rank.value===5;
     let wall,phase=0;
-    function step(){
-        solver.advance();
-        if(!fullFluid()) solver.reconstruct(modeCount);
-        wall.advance(solver.full,fullFluid()?solver.full:solver.reduced);
-    }
     function settle(){
-        modeCount=+rank.value;
-        wall=wallSolver(pipeData.dt,ranks[+dofs.value]);
-        // Start the new basis at the same phase after four settling cycles.
-        for(let i=0;i<4*pipeData.steps;i++) step();
+        const retained=+dofs.value, fullOrder=retained===total;
+        const ptr=md.pipe_configure(+rank.value,retained);
+        // WASM exposes two contiguous fields, each with four 65-node rows.
+        const field=offset=>Array.from({length:4},(_,i)=>
+            new Float64Array(md.memory.buffer,ptr+8*65*(offset+i),65));
+        // The solver owns the ordering. Draw only active stations on the
+        // reduced cut face, with local subdivisions for interior corrections.
+        const order=new Uint32Array(md.memory.buffer,md.pipe_node_order(),4*65);
+        const rows=[0,1,2,3], edges=[0], divisions=[], nodes=[];
+        for(let i=1;i<=32;i++){
+            const active=rows.filter(l=>order[l*65+i]<=retained);
+            if(!active.length) continue;
+            edges.push(i);
+            const split=active.length>1;
+            divisions[i]=rows.filter(l=>l===0 || l===3 ||
+                (split && active.includes(l)));
+            for(const l of active) nodes.push([i,l]);
+        }
+        const mesh={
+            left:{edges,rows:divisions[edges[1]],divisions,nodes},
+            right:{edges:Array.from({length:33},(_,i)=>32+i),rows}
+        };
+        wall={rank:retained,fullOrder,mesh,fom:field(0),cms:field(4)};
         document.querySelector('#fluid-rank').textContent=fullFluid()?'FOM · 64':'POD · '+rank.value;
         rank.setAttribute('aria-valuetext',fullFluid()?'Full fluid model':rank.value+' POD modes');
         document.querySelector('#comparison-title').textContent=wall.fullOrder && fullFluid()
             ? 'Full model' : wall.fullOrder ? 'Full solid model' : 'Reduced order model';
-        document.querySelector('#solid-rank').textContent=wall.rank+' / 189';
+        document.querySelector('#solid-rank').textContent=wall.rank+' / '+total;
         document.querySelector('#saved-dofs').textContent=wall.fullOrder
             ? '0 DOFs removed · CMS off'
-            : (189-wall.rank)+' DOFs removed · '+wall.modes+' fixed-interface modes';
-        dofs.setAttribute('aria-valuetext',wall.rank+' retained, '+(189-wall.rank)+' removed');
+            : (total-wall.rank)+' DOFs removed · 5 fixed-interface modes';
+        dofs.setAttribute('aria-valuetext',wall.rank+' retained, '+(total-wall.rank)+' removed');
     }
     settle();
     const particles=Array.from({length:19},(_,i)=>
@@ -136,9 +146,10 @@ function flowPanel(){
     }
     let shade;
     const redraw=runPanel('pipe',(ctx,dt)=>{
-        phase+=dt*pipeData.steps/4500;
-        while(phase>=1){step();phase--;}
-        wall.reconstruct();
+        phase+=dt*steps/4500;
+        const count=Math.floor(phase);
+        if(count) md.pipe_advance(count);
+        phase-=count;
         if(!shade){
             shade=ctx.createLinearGradient(0,-82,0,82);
             shade.addColorStop(0,'#7193cc');shade.addColorStop(.5,'#f3faff');shade.addColorStop(1,'#7193cc');
@@ -147,10 +158,10 @@ function flowPanel(){
         elapsed+=dt;
         if(!dt || elapsed>=200){
             elapsed=0;
-            display(fluidError,(100*wall.fluidError()).toFixed(2)+'%');
-            display(solidError,(100*wall.error()).toFixed(3)+'%');
+            display(fluidError,(100*md.pipe_fluid_error()).toFixed(2)+'%');
+            display(solidError,(100*md.pipe_wall_error()).toFixed(3)+'%');
             let max=0;
-            for(const d of wall.full) max=Math.max(max,Math.abs(d));
+            for(const d of wall.fom[3]) max=Math.max(max,Math.abs(d));
             display(peak,max.toFixed(2));
         }
         ctx.clearRect(0,0,920,330);
@@ -167,12 +178,12 @@ function flowPanel(){
             ctx.closePath();ctx.fillStyle=fill;ctx.fill();
             ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
         }
-        const velocity=(i,r)=> (i<32?wall.rom:wall.reference).velocity(i,Math.abs(r)*pipeData.n)/pipeData.maximum;
+        const velocity=md.pipe_velocity;
         const bore=82, layerWidth=12.3; // thickness x3, displacement x100
         function section(lo,hi,layers){
             const radial=(k,i)=>bore+layerWidth*k+bore*.20*layers[k][i];
             const radius=i=>radial(0,i);
-            const outer=i=>radial(2,i);
+            const outer=i=>radial(3,i);
             // Far half of the lumen.
             for(let i=lo;i<hi;i++){
                 const r=radius(i),s=radius(i+1);
@@ -199,10 +210,11 @@ function flowPanel(){
                     ctx.lineTo(Math.min(x(hi),xx+7+16*v),y);ctx.stroke();
                 }
             }
-            const {edges,rows:boundaries}=lo===0?wall.mesh.left:wall.mesh.right;
+            const {edges,rows,divisions,nodes}=lo===0?wall.mesh.left:wall.mesh.right;
             for(let k=edges.length-1;k>0;k--){
                 const i=edges[k-1],end=edges[k];
-                const color=solidColor(Math.abs(layers[2][i]+layers[2][end])/2);
+                const boundaries=divisions?divisions[end]:rows;
+                const color=solidColor(Math.abs(layers[3][i]+layers[3][end])/2);
                 for(const sign of [-1,1]){
                     const a=sign*cut;
                     poly([point(i,sign*pi/2,outer(i)),point(end,sign*pi/2,outer(end)),
@@ -217,10 +229,21 @@ function flowPanel(){
                     }
                 }
             }
-            if(boundaries.length===3){
+            if(nodes && !wall.fullOrder){
+                ctx.fillStyle='#102d6c';
+                ctx.beginPath();
+                for(const [i,l] of nodes) for(const sign of [-1,1]){
+                    const [x,y]=point(i,sign*cut,radial(l,i));
+                    ctx.moveTo(x+1.45,y);
+                    ctx.arc(x,y,1.45,0,2*pi);
+                }
+                ctx.fill();
+                return;
+            }
+            for(const row of rows.slice(1,-1)){
                 for(const sign of [-1,1]){
                     ctx.beginPath();
-                    for(let i=lo;i<=hi;i++) ctx.lineTo(...point(i,sign*cut,radial(1,i)));
+                    for(let i=lo;i<=hi;i++) ctx.lineTo(...point(i,sign*cut,radial(row,i)));
                     ctx.strokeStyle='#102d6c';ctx.lineWidth=1.65;ctx.stroke();
                 }
             }
