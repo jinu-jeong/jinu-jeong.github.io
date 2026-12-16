@@ -23,7 +23,7 @@ body,
 }
 
 .publication-authors a {
-    color: hsl(204, 86%, 53%) !important;
+    color: #234ac7 !important;
 }
 
 .author-block {
@@ -74,3 +74,27 @@ pre {
         font-size: 1.75rem !important;
     }
 }
+
+html, body, .footer { background: #faf9f5; color: #182136; }
+a, .venue { color: #234ac7; }
+.back-link {
+    max-width: 1100px;
+    margin: auto;
+    padding: 24px;
+    border-bottom: 1px solid #d4d6d8;
+}
+.title, .content h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    letter-spacing: -.035em;
+    color: #182136;
+}
+.publication-title.title {
+    font-size: clamp(2rem, 4.5vw, 3.65rem);
+    text-wrap: balance;
+}
+.publication-links .button.is-dark { background: #234ac7; }
+.publication-links .button.is-dark:hover { background: #182136; }
+.block-section { border-top: 1px solid #d4d6d8; padding-top: 2rem; }
+.content { line-height: 1.75; }
+.footer { border-top: 1px solid #d4d6d8; }

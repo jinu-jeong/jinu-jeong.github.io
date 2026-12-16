@@ -5,68 +5,200 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jinu Jeong's personal homepage">
     <title>Jinu Jeong</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script defer src="simulation/model.js"></script>
+    <script defer src="simulation/renderer.js"></script>
+    <script defer src="simulation/pod-data.js"></script>
+    <script defer src="simulation/pipe.js"></script>
+    <script defer src="simulation/wall.js"></script>
+    <script defer src="simulation/scales.js"></script>
+    <script defer src="script.js"></script>
 </head>
-<body>
+<body id="about">
     <header>
-        <h1>Jinu Jeong</h1>
+        <a class="brand" href="#about">
+            <svg width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <ellipse rx="18" ry="7"/><ellipse rx="18" ry="7" transform="rotate(60)"/>
+                <ellipse rx="18" ry="7" transform="rotate(120)"/>
+            </svg>
+            Jinu Jeong
+        </a>
         <nav>
-            <ul class="nav-menu">
-                <li><a href="#about" class="menu-item" data-tab="about">About</a></li>
-                <li><a href="#research" class="menu-item" data-tab="research">Research</a></li>
-            </ul>
+            <a href="#research">Research</a>
+            <a href="#education">Education</a>
+            <a href="mailto:jinu@jinujeong.com">Email ↗</a>
         </nav>
     </header>
-
     <main>
-        <!-- About tab -->
-        <section id="tab-about" class="tab">
-            <article>
-                <!-- Put a photo at images/profile.jpg and it shows up here -->
-                <img src="images/profile.jpg" alt="Jinu Jeong" class="profile" onerror="this.remove()">
-                <p>
-                    I’m interested in simulation in all its forms. During my Ph.D., I developed data-driven
-                    coarse-grained models to speed up molecular dynamics simulations.
-                </p>
-                <p>
-                    For more, see my <a href="#research">Research</a> and
-                    <a href="https://scholar.google.com/citations?user=Vz22ZngAAAAJ&hl=en" target="_blank"><i class="fas fa-graduation-cap"></i> Google Scholar</a>.
-                </p>
-            </article>
+        <section class="intro">
+            <div>
+                <small>Mechanical Engineering · Ph.D.</small>
+                <h1>Jinu Jeong</h1>
+            </div>
+            <div>
+                <p>I’m interested in simulation in all its forms. During my Ph.D., I developed data-driven coarse-grained models to speed up molecular dynamics simulations.</p>
+                <div class="links">
+                    <a href="https://scholar.google.com/citations?user=Vz22ZngAAAAJ&amp;hl=en">Google Scholar ↗</a>
+                    <a href="https://github.com/jinu-jeong">GitHub ↗</a>
+                    <a href="mailto:jinu@jinujeong.com">jinu@jinujeong.com ↗</a>
+                </div>
+            </div>
+        </section>
+        <section class="scales" aria-label="Water from individual atoms to elastic pipe flow">
+            <svg class="zoom-links" aria-hidden="true"></svg>
+            <figure>
+                <figcaption><small>01 &nbsp; / &nbsp; 1 nm</small><h3>All-atom MD</h3></figcaption>
+                <div class="scene">
+                    <div class="seed-panel">
+                        <span id="seed-state"></span>
+                        <span id="order"></span>
+                        <button id="reseed" type="button" hidden>Reseed</button>
+                    </div>
+                    <canvas id="gpu" aria-hidden="true"></canvas>
+                    <canvas id="simulation" role="img" aria-label="Bulk water with periodic boundaries in all three directions"></canvas>
+                </div>
+                <div class="legend"><span>0.99 g/cm³ · ⟨T⟩ <span id="temperature">—</span> K</span></div>
+                <p>Bulk water · 33 molecules</p>
+                <label class="md-control">Target T
+                    <input id="target-k" type="range" min="250" max="400" step="5" value="300">
+                    <output for="target-k">300 K</output>
+                </label>
+            </figure>
+            <figure>
+                <figcaption><small>02 &nbsp; / &nbsp; 1.97 nm</small><h3>Coarse-grained MD</h3></figcaption>
+                <div class="scene">
+                    <canvas id="bulk" role="img" aria-label="Periodic water simulation with one bead per molecule"></canvas>
+                </div>
+                <div class="legend">1 bead = 1 H₂O</div>
+                <p><a href="diffgle/index.html">DiffGLE</a> · 256 beads</p>
+                <label class="md-control">Timestep
+                    <input id="cg-dt" type="range" min="1" max="3" step="1" value="2">
+                    <output for="cg-dt">2 fs</output>
+                </label>
+            </figure>
+            <figure class="channel">
+                <figcaption><small>03 &nbsp; / &nbsp; Full order</small><h3>Continuum flow</h3></figcaption>
+                <div class="scene">
+                    <canvas id="pipe" role="img" aria-label="Elastic pipe cutaway with leftward pulsatile water flow. Reduced model on the left and full fluid and wall models on the right."></canvas>
+                </div>
+                <div class="legend">64 fluid DOFs · 189 solid DOFs</div>
+                <p>Peak outer displacement <span id="peak-wall"></span> nm</p>
+                <div class="legend key">Velocity <span class="velocity"></span> uₘₐₓ</div>
+                <div class="legend key">Wall |u| <span class="wall-key"></span> 1.00 nm</div>
+            </figure>
+            <figure class="rom">
+                <figcaption><small>04 &nbsp; / &nbsp; Model comparison</small><h3 id="comparison-title">Reduced order model</h3></figcaption>
+                <div class="scene" aria-hidden="true"></div>
+                <div class="legend"><span id="fluid-rank">POD · 2</span> &nbsp; Solid · <span id="solid-rank">67 / 189</span></div>
+                <p>Fluid error <span id="pod-error"></span> · Wall error <span id="wall-error"></span></p>
+                <label class="modes">Fluid POD <input id="modes" type="range" min="1" max="5" step="1" value="2"></label>
+                <label class="modes">Solid DOFs <input id="cms" type="range" min="0" max="29" step="1" value="12"></label>
+                <p class="savings"><span id="saved-dofs">122 DOFs removed · 5 fixed-interface modes</span></p>
+            </figure>
+        </section>
+        <div class="controls">
+            <details>
+                <summary>Simulation notes</summary>
+                <p>The highlighted regions illustrate changes in scale. Each view uses an independent model. Both MD models run four steps per frame at 30 FPS. Atomistic time advances by 4 fs per frame and coarse-grained time by 4, 8 or 12 fs. The continuum model runs independently. The atomistic model uses constrained O–H bonds, a 1 fs step and a Nosé–Hoover thermostat with a 300 K default target. ⟨T⟩ averages all atomistic steps after the 2 ps warm-up or the most recent target change. Molecules cross periodic boundaries intact. Electrostatics use a conducting reaction field with a 0.5 nm cutoff.</p>
+                <p>Assisted nucleation demo. Lower the target below 273.15 K to cool five molecules once. The blue ring tracks the central oxygen and teal rings track its four initial neighbors. A tetrahedral restraint ramps up for 0.18 ps, holds until 0.8 ps and fades out by 1.2 ps. Raise the target above the threshold to cancel. Reseed repeats the experiment.</p>
+                <p>Dashed lines indicate candidate hydrogen bonds near the seed (O–O below 0.35 nm and donor O–H within 30° of O–O). Lines across periodic faces are omitted. q₀ measures tetrahedral order around the center using its current four nearest oxygen neighbors. ⟨q⟩ averages all 33 sites. A perfect tetrahedron has q = 1. Neither value measures ice fraction. The trigger is illustrative and the model’s melting point is unverified.</p>
+                <p>The periodic bead model uses the <a href="https://github.com/jinu-jeong/Differentiable_GLE/tree/v2">DiffGLE water potential and learned filter</a> from iteration 299 with a smaller box and linear force interpolation. The CG thermostat stays at 300 K. The integrator retains the 1 fs noise history and weights friction samples by the selected time interval. Each bead represents one molecular center of mass.</p>
+                <p>Flow runs right to left through a 4 μm long, 1 μm diameter pipe. Each model solves the entire domain. The cutaway shows the left half of the selected solution and the right half of the full solution. The dashed line marks the comparison. Radial displacement is magnified 100× and wall thickness 3×.</p>
+                <p>The inlet profile comes from axisymmetric unsteady Stokes flow at Womersley number 2.4. POD–Galerkin uses 240 snapshots of the same cycle. A one-way thin-tube approximation carries the inlet profile from right to left at 20 m/s. Local pressure follows p = ρcū, using the delayed mean velocity and a velocity scale of 0.085 m/s. The transit time is 200 ns. Reflections, viscous attenuation along the pipe and wall feedback are omitted.</p>
+                <p>The solid model uses 64 axial intervals and two radial elements with fixed ends and radial motion only. Illustrative parameters are 50 nm thickness, 8 MPa modulus, 1,200 kg/m³ density and 0.04 N/m axial tension. The right cut face shows two moving layers. On the left, the CMS slider selects retained degrees of freedom (DOFs). Each retained axial station contributes inner and outer radial displacements. Other surface nodes are interpolated between these stations. The 63 middle nodes are reconstructed using Craig–Bampton constraint shapes and five fixed-interface modes. Mesh lines follow the retained stations. The last solid slider position switches from 131 reduced DOFs to all 189 physical DOFs. Set both sliders fully right to disable both reductions. Errors compare full-length velocity profiles and both wall surfaces.</p>
+            </details>
+            <button id="playback" type="button">Pause motion</button>
+        </div>
 
+        <section id="research">
+            <h2>Research</h2>
             <article>
-                <h2>Education</h2>
-                <ul class="cv-list">
-                    <li>
-                        <b>University of Illinois at Urbana–Champaign</b><br>
-                        Ph.D. in Mechanical Engineering <span class="date">2019 – 2025</span>
-                    </li>
-                    <li>
-                        <b>Seoul National University</b><br>
-                        M.S. in Mechanical Engineering <span class="date">2017 – 2019</span>
-                    </li>
-                    <li>
-                        <b>University of Ulsan</b><br>
-                        B.S. in Mechanical Engineering <span class="date">2011 – 2017</span>
-                    </li>
-                </ul>
+                <small>2026</small>
+                <div>
+                    <h3>Physics Dogma</h3>
+                    <p>Jinu Jeong</p>
+                    <p><em>Open-source software, v0.1, 2026</em></p>
+                    <div class="links">
+                        <a href="https://physics-dogma.github.io/">Webpage ↗</a>
+                        <a href="https://github.com/Physics-Dogma/Physics-Dogma">Code ↗</a>
+                    </div>
+                </div>
             </article>
-
             <article>
-                <h2>Contact</h2>
-                <b>Jinu Jeong</b><br><br>
-                Email: <a href="mailto:jinu@jinujeong.com">jinu@jinujeong.com</a><br>
-                GitHub: <a href="https://github.com/jinu-jeong" target="_blank">github.com/jinu-jeong</a>
+                <small>2026</small>
+                <div>
+                    <h3>Pix to Force: Physics-Aware Visual Force Sensing</h3>
+                    <p>Jinu Jeong</p>
+                    <p><em>Manuscript in preparation, 2026</em></p>
+                    <div class="links">
+                        <a href="compliant-finger/index.html">Webpage →</a>
+                        <a href="https://github.com/jinu-jeong/Visual_force_sensing">Code ↗</a>
+                        <a href="https://github.com/jinu-jeong/Robotics_simulator">Simulator ↗</a>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <small>2026</small>
+                <div>
+                    <h3>DiffGLE: Differentiable Coarse-Grained Dynamics using Generalized Langevin Equation</h3>
+                    <p>Jinu Jeong, Ishan Nadkarni</p>
+                    <p><em>Europhysics Letters 156, 47001 (2026)</em></p>
+                    <div class="links">
+                        <a href="diffgle/index.html">Webpage →</a>
+                        <a href="https://doi.org/10.1209/0295-5075/ae9c6e">Paper ↗</a>
+                        <a href="https://github.com/jinu-jeong/Differentiable_GLE/tree/v2">Code ↗</a>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <small>2022</small>
+                <div>
+                    <h3>Extended DeepILST for Various Thermodynamic States and Applications in Coarse-Graining</h3>
+                    <p>J. Jeong, et al.</p>
+                    <p><em>Journal of Physical Chemistry A, 2022</em></p>
+                    <div class="links">
+                        <a href="https://doi.org/10.1021/acs.jpca.1c10865">Paper ↗</a>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <small>2018</small>
+                <div>
+                    <h3>A rapid framework of finite element procedures for the Brownian dynamics of proteins</h3>
+                    <p>J. Jeong</p>
+                    <p><em>M.S. Thesis, Seoul National University, 2018</em></p>
+                    <div class="links">
+                        <a href="https://s-space.snu.ac.kr/handle/10371/160999">Paper ↗</a>
+                    </div>
+                </div>
             </article>
         </section>
 
-        <!-- Research tab: filled from the RESEARCH list in script.js, newest first -->
-        <section id="tab-research" class="tab" hidden></section>
+        <section id="education">
+            <h2>Education</h2>
+            <article>
+                <small>2019 – 2025</small>
+                <div>
+                    <h3>University of Illinois at Urbana–Champaign</h3>
+                    <p>Ph.D. in Mechanical Engineering</p>
+                </div>
+            </article>
+            <article>
+                <small>2017 – 2019</small>
+                <div>
+                    <h3>Seoul National University</h3>
+                    <p>M.S. in Mechanical Engineering</p>
+                </div>
+            </article>
+            <article>
+                <small>2011 – 2017</small>
+                <div>
+                    <h3>University of Ulsan</h3>
+                    <p>B.S. in Mechanical Engineering</p>
+                </div>
+            </article>
+        </section>
     </main>
-
-    <footer>Copyright 2026 Jinu Jeong</footer>
-
-    <script src="script.js"></script>
+    <footer>© 2026 Jinu Jeong <a href="#about">Back to top ↑</a></footer>
 </body>
 </html>
